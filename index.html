@@ -170,6 +170,41 @@
             transform: translateY(2px);
         }
 
+        /* Validare */
+        .btn-validate {
+            background-color: #10b981;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2);
+            transition: background-color 0.2s, transform 0.1s;
+            margin-right: 15px;
+        }
+
+        .btn-validate:hover {
+            background-color: #059669;
+        }
+
+        .btn-validate:active {
+            transform: translateY(2px);
+        }
+
+        .card.correct {
+            border-color: #22c55e;
+            background-color: #dcfce7;
+            box-shadow: 0 0 5px rgba(34, 197, 94, 0.5);
+        }
+
+        .card.incorrect {
+            border-color: #ef4444;
+            background-color: #fee2e2;
+            box-shadow: 0 0 5px rgba(239, 68, 68, 0.5);
+        }
+
         /* Legenda */
         .legend {
             display: flex;
@@ -251,43 +286,69 @@
     </div>
 
     <div class="actions">
+        <button class="btn-validate" onclick="validateCards()">✅ Validează Plasarea</button>
         <button class="btn-export" onclick="exportPDF()">⬇️ Descarcă Poster PDF</button>
     </div>
 </div>
 
 <script>
-    // Datele din Ghidul PDF
-    const formate = [
-        "Video Reels (60s)", "Infografic colorat de progres", "Articol Jurnal de Proiect",
-        "Prezentare Pitch (3 min)", "Poster cercetare-acțiune", "Newsletter lunar e-mail",
-        "Scenariu de lecție complet (RED)", "Galerie foto 'Behind the Scenes'", "Mărturii video (Testimoniale)",
-        "Grafic comparativ Pre/Post-test", "Tutorial video: Cum am folosit IA", "Ghid de bune practici",
-        "Podcast scurt cu reflecții", "Expoziție de produse digitale", "Articol științific detaliat",
-        "Postare Facebook (emoție)", "Demonstrație live la ședință", "Broșură digitală (Canva)"
-    ];
+    // Datele din Ghidul PDF mapate cu destinația corectă
+    const cardDefinitions = [
+        // Părinți - Formate
+        { text: "Video Reels (60s)", type: "format", target: "parinti" },
+        { text: "Mărturii video (Testimoniale)", type: "format", target: "parinti" },
+        { text: "Galerie foto 'Behind the Scenes'", type: "format", target: "parinti" },
+        { text: "Postare Facebook (emoție)", type: "format", target: "parinti" },
+        { text: "Expoziție de produse digitale", type: "format", target: "parinti" },
+        { text: "Demonstrație live la ședință", type: "format", target: "parinti" },
+        // Părinți - Mesaje
+        { text: "Copiii învață prin joc și AR", type: "mesaj", target: "parinti" },
+        { text: "Elevii creează conținut valoros", type: "mesaj", target: "parinti" },
+        { text: "Respectăm 100% regulile GDPR", type: "mesaj", target: "parinti" },
+        { text: "Inovația a integrat elevii retrași", type: "mesaj", target: "parinti" },
+        { text: "Escape Room a transformat ora", type: "mesaj", target: "parinti" },
 
-    const mesaje = [
-        "Copiii învață prin joc și AR", "Am redus birocrația, timp pentru feedback",
-        "Experimentul a crescut scorurile cu 20%", "Instrument IA pentru corectare rapidă",
-        "Școala a devenit o comunitate care învață", "Laboratorul STEAM a dublat motivația",
-        "Elevii creează conținut valoros", "Învățăm din greșeli: ce nu a funcționat",
-        "Datele Digital Mirror ne-au ghidat", "Elevii au devenit co-cercetători",
-        "Viziune comună pentru Școala Digitală 2030", "Respectăm 100% regulile GDPR",
-        "Inovația a integrat elevii retrași", "Utilizăm IA etic și declarăm sursa",
-        "Escape Room a transformat ora", "Vizibilitatea a adus un parteneriat local",
-        "Rezistența a devenit entuziasm", "Tehnologia dă profesorului super-puteri"
+        // Decidenți - Formate
+        { text: "Infografic colorat de progres", type: "format", target: "decidenti" },
+        { text: "Prezentare Pitch (3 min)", type: "format", target: "decidenti" },
+        { text: "Grafic comparativ Pre/Post-test", type: "format", target: "decidenti" },
+        { text: "Poster cercetare-acțiune", type: "format", target: "decidenti" },
+        { text: "Articol Jurnal de Proiect", type: "format", target: "decidenti" },
+        { text: "Articol științific detaliat", type: "format", target: "decidenti" },
+        // Decidenți - Mesaje
+        { text: "Experimentul a crescut scorurile cu 20%", type: "mesaj", target: "decidenti" },
+        { text: "Laboratorul STEAM a dublat motivația", type: "mesaj", target: "decidenti" },
+        { text: "Datele Digital Mirror ne-au ghidat", type: "mesaj", target: "decidenti" },
+        { text: "Viziune comună pentru Școala Digitală 2030", type: "mesaj", target: "decidenti" },
+        { text: "Vizibilitatea a adus un parteneriat local", type: "mesaj", target: "decidenti" },
+
+        // Colegi - Formate
+        { text: "Scenariu de lecție complet (RED)", type: "format", target: "colegi" },
+        { text: "Tutorial video: Cum am folosit IA", type: "format", target: "colegi" },
+        { text: "Newsletter lunar e-mail", type: "format", target: "colegi" },
+        { text: "Ghid de bune practici", type: "format", target: "colegi" },
+        { text: "Podcast scurt cu reflecții", type: "format", target: "colegi" },
+        { text: "Broșură digitală (Canva)", type: "format", target: "colegi" },
+        // Colegi - Mesaje
+        { text: "Instrument IA pentru corectare rapidă", type: "mesaj", target: "colegi" },
+        { text: "Învățăm din greșeli: ce nu a funcționat", type: "mesaj", target: "colegi" },
+        { text: "Tehnologia dă profesorului super-puteri", type: "mesaj", target: "colegi" },
+        { text: "Am redus birocrația, timp pentru feedback", type: "mesaj", target: "colegi" },
+        { text: "Școala a devenit o comunitate care învață", type: "mesaj", target: "colegi" },
+        { text: "Rezistența a devenit entuziasm", type: "mesaj", target: "colegi" }
     ];
 
     const pool = document.getElementById('pool');
     let cardIdCounter = 0;
 
     // Funcție pentru crearea cartonașelor
-    function createCard(text, isMessage) {
+    function createCard(item) {
         const card = document.createElement('div');
-        card.className = 'card' + (isMessage ? ' msg-cheie' : '');
+        card.className = 'card' + (item.type === 'mesaj' ? ' msg-cheie' : '');
         card.draggable = true;
         card.id = 'card-' + cardIdCounter++;
-        card.textContent = text;
+        card.textContent = item.text;
+        card.dataset.target = item.target; // Salvăm destinația corectă
         
         // Evenimente Drag & Drop
         card.addEventListener('dragstart', dragStart);
@@ -297,15 +358,12 @@
     }
 
     // Inițializare cartonașe (amestecate)
-    const allCards = [
-        ...formate.map(t => ({ text: t, isMsg: false })),
-        ...mesaje.map(t => ({ text: t, isMsg: true }))
-    ];
+    const allCards = [...cardDefinitions];
     
     // Shuffle array pentru dinamică
     allCards.sort(() => Math.random() - 0.5);
     
-    allCards.forEach(item => createCard(item.text, item.isMsg));
+    allCards.forEach(item => createCard(item));
 
     // Funcții Drag & Drop API
     let draggedElement = null;
@@ -314,6 +372,10 @@
         draggedElement = ev.target;
         ev.dataTransfer.effectAllowed = 'move';
         ev.dataTransfer.setData('text/plain', ev.target.id);
+        
+        // Eliminăm stilurile de validare la o nouă mutare
+        ev.target.classList.remove('correct', 'incorrect');
+        
         setTimeout(() => ev.target.style.opacity = '0.5', 0);
     }
 
@@ -351,6 +413,28 @@
                 dropZone.appendChild(draggedElement);
             }
         }
+    }
+
+    // Funcție Validare
+    function validateCards() {
+        // Verificăm doar cartonașele plasate în cele 3 coloane (ignorăm '#pool')
+        const columns = ['parinti', 'decidenti', 'colegi'];
+        
+        columns.forEach(colId => {
+            const column = document.getElementById(colId);
+            const cardsInColumn = column.querySelectorAll('.card');
+            
+            cardsInColumn.forEach(card => {
+                card.classList.remove('correct', 'incorrect'); // Resetăm starea
+                
+                // Verificăm dacă coloana actuală se potrivește cu ținta
+                if (card.dataset.target === colId) {
+                    card.classList.add('correct');
+                } else {
+                    card.classList.add('incorrect');
+                }
+            });
+        });
     }
 
     // Funcție Export PDF
