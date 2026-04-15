@@ -439,14 +439,26 @@
 
     // Funcție Export PDF
     function exportPDF() {
+        // REZOLVARE BUG OFFSET: Derulăm la top înainte de captură pentru a preveni spațiul gol
+        window.scrollTo(0, 0);
+        
         const element = document.getElementById('export-area');
         
-        // Configurații pentru html2pdf
+        // Eliminăm temporar umbra (box-shadow) pentru a evita tăieri la marginile PDF-ului
+        const originalBoxShadow = element.style.boxShadow;
+        element.style.boxShadow = 'none';
+        
+        // Configurații pentru html2pdf (am adăugat scrollY: 0 și margini mai bune)
         const opt = {
-            margin:       10,
+            margin:       5, // Margine redusă pentru a maximiza spațiul de pe pagină
             filename:     'Artifact_Vizibilitate.pdf',
-            image:        { type: 'jpeg', quality: 0.98 },
-            html2canvas:  { scale: 2, useCORS: true },
+            image:        { type: 'jpeg', quality: 1 },
+            html2canvas:  { 
+                scale: 2, 
+                useCORS: true,
+                scrollY: 0, // Ignoră scroll-ul actual la generarea canvas-ului
+                scrollX: 0
+            },
             jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
         };
         
@@ -459,9 +471,11 @@
         html2pdf().set(opt).from(element).save().then(() => {
             btn.textContent = originalText;
             btn.disabled = false;
+            element.style.boxShadow = originalBoxShadow; // Restaurăm umbra
         }).catch(err => {
             console.error('Eroare la generarea PDF:', err);
             btn.textContent = '❌ Eroare! Reîncercați.';
+            element.style.boxShadow = originalBoxShadow;
             setTimeout(() => {
                 btn.textContent = originalText;
                 btn.disabled = false;
